@@ -11,6 +11,8 @@ from commands.budget import BudgetCommands
 from commands.summary import SummaryCommands
 from commands.quicksetup import QuickSetupCommands
 from commands.help import HelpCommands
+from commands.privacy import forgetme, exportdata
+
 from scheduler import start_scheduler
 
 # --- Bot setup ---
@@ -28,6 +30,8 @@ bot.tree.add_command(BudgetCommands())
 bot.tree.add_command(SummaryCommands())
 bot.tree.add_command(QuickSetupCommands())
 bot.tree.add_command(HelpCommands())
+bot.tree.add_command(forgetme)
+bot.tree.add_command(exportdata)
 
 # --- Events ---
 

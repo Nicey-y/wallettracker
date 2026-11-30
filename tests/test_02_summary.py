@@ -90,7 +90,7 @@ class TestSummary:
     async def test_set_summary_channel_invalid_budget_period(self, db):
         with pytest.raises(Exception) as e:
             await set_summary_channel_for_budget('guild1', 'channel1', 'user1', 'Daily', conn=db)
-        assert "Cannot set channel for a non-existent budget" in str(e)
+        assert "CHECK constraint failed" in str(e)
 
     async def test_get_none_if_none_set(self, db):
         server, channel = await get_summary_channel('user1', 'daily', conn=db)

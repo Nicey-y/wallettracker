@@ -60,11 +60,15 @@ class TestBudget:
         assert budget[1] == 'monthly'
 
     async def test_get_for_no_budget_set(self, db):
-        assert await get_budget_for_user_period('user1', 'daily', conn=db) is None
+        amount, period = await get_budget_for_user_period('user1', 'daily', conn=db)
+        assert amount is None
+        assert period is None
 
     async def test_get_invalid_budget_period(self, db):
         await set_budget('user1', 160.00, 'monthly', conn=db)
-        assert await get_budget_for_user_period('user1', 'Monthly', conn=db) is None
+        amount, period = await get_budget_for_user_period('user1', 'Monthly', conn=db)
+        assert amount is None
+        assert period is None
 
     async def test_invalid_budget_period_set_exception(self, db):
         with pytest.raises(Exception) as e:
@@ -79,13 +83,19 @@ class TestBudget:
     async def test_delete_existing_budget_no_summary_channel(self, db):
         await set_budget('user1', 40.00, 'weekly', conn=db)
         assert await delete_user_budget('user1', 'weekly', conn=db) == 1
-        assert await get_budget_for_user_period('user1', 'weekly', conn=db) is None
+        amount, period = await get_budget_for_user_period('user1', 'weekly', conn=db)
+        assert amount is None
+        assert period is None
 
     async def test_delete_existing_budget_with_summary_channel(self, db):
         await set_budget('user1', 40.00, 'weekly', conn=db)
         await set_summary_channel_for_budget('guild1', 'channel1', 'user1', 'weekly', conn=db)
         assert await delete_user_budget('user1', 'weekly', conn=db) == 2
-        assert await get_budget_for_user_period('user1', 'weekly', conn=db) is None
+        
+        amount, period = await get_budget_for_user_period('user1', 'weekly', conn=db)
+        assert amount is None
+        assert period is None
+        
         server, _ = await get_summary_channel('user1', 'weekly', conn=db)
         assert server is None
 

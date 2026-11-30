@@ -1,5 +1,10 @@
 .env
+.venv/
 venv/
 __pycache__/
 *.pyc
 wallettracker.db
+bot.log
+.pytest_cache/
+backups/
+data/

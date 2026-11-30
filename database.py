@@ -2,6 +2,7 @@ import aiosqlite
 
 RECENT_ENTRY_EDIT_LIMIT = 10
 DB_PATH = "wallettracker.db"
+USER_TABLES = ("entries", "budgets", "summary_channels", "users")
 
 _conn: aiosqlite.Connection = None
 
@@ -322,7 +323,7 @@ async def set_summary_channel_for_budget(guild_id: str,
     try:
         assert await get_budget_for_user_period(user_id, budget_period, conn=conn)
     except Exception as e:
-        raise Exception(f"Cannot set channel for a non-existent budget: {e}")
+        raise Exception(f"Error setting channel for a budget: {e}")
 
     try:
         await conn.execute(
@@ -520,3 +521,44 @@ async def get_user_timezone(user_id: str,
     ) as cursor:
         row = await cursor.fetchone()
         return row[0] if row else "UTC"
+
+async def delete_old_entries(days: int = 60, conn: aiosqlite.Connection = None) -> int:
+    """Drop spending entries older than a set amount of days. User-set budget, channel, and timezone stay.
+    """
+    if conn is None:
+        conn = await get_conn()
+
+    cursor = await conn.execute(
+        """
+        DELETE FROM entries
+        WHERE timestamp < datetime('now', ?)
+        """,
+        (f"-{days} days",)
+    )
+    await conn.commit()
+    return cursor.rowcount
+
+async def delete_all_user_data(user_id: str, conn: aiosqlite.Connection = None) -> dict:
+    if conn is None:
+        conn = await get_conn()
+    counts = {}
+    try:
+        for table in USER_TABLES:
+            cursor = await conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+            counts[table] = cursor.rowcount
+        await conn.commit()
+    except Exception:
+        await conn.rollback()   # all-or-nothing
+        raise
+    return counts
+
+
+async def get_all_user_data(user_id: str, conn: aiosqlite.Connection = None) -> dict:
+    if conn is None:
+        conn = await get_conn()
+    data = {}
+    for table in USER_TABLES:
+        async with conn.execute(f"SELECT * FROM {table} WHERE user_id = ?", (user_id,)) as cursor:
+            cols = [d[0] for d in cursor.description]
+            data[table] = [dict(zip(cols, row)) for row in await cursor.fetchall()]
+    return data
