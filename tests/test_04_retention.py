@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from database import add_entry, set_budget, delete_old_entries
 
 
-# pytest tests/test_03_scheduler.py -v
+# pytest tests/test_04_retention.py -v
 
 async def count_entries(db) -> int:
     async with db.execute("SELECT COUNT(*) FROM entries") as cursor:
