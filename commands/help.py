@@ -17,7 +17,7 @@ class HelpCommands(app_commands.Group):
         )
 
         embed.set_author(
-            name="🖊️ See full documentation here!!!",
+            name="🖊️ (Outdated) See full documentation here!!!",
             url="https://dent-apple-062.notion.site/wallet-tracker-documentation-33cec5b29929801d81dcf5b5bf6b71e4?source=copy_link"
         )
 
@@ -32,7 +32,7 @@ class HelpCommands(app_commands.Group):
         embed.add_field(
             name="💸 Logging Spending",
             value=(
-                "`/log spend`: Log a new spending entry\n"
+                "`/log spend`: Log a new spending entry. Entries expires after 60 days\n"
                 "`/log list`: View your recent entries with their IDs\n"
                 "`/log edit`: Edit an existing entry by ID\n"
                 "`/log delete`: Delete an entry by ID (with confirmation)\n"
@@ -68,6 +68,15 @@ class HelpCommands(app_commands.Group):
                 "— **Daily** budget → every evening\n"
                 "— **Weekly** budget → every Sunday\n"
                 "— **Monthly** budget → last day of the month\n"
+            ),
+            inline=False
+        )
+
+        embed.add_field(
+            name="🔒 Privacy",
+            value=(
+                "`/exportdata` — Request all data about you that the bot stores\n"
+                "`/forgetme — Delete all data about you that the bot stores\n"
             ),
             inline=False
         )
