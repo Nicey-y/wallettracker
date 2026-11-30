@@ -2,6 +2,7 @@ import aiosqlite
 
 RECENT_ENTRY_EDIT_LIMIT = 10
 DB_PATH = "wallettracker.db"
+USER_TABLES = ("entries", "budgets", "summary_channels", "users")
 
 _conn: aiosqlite.Connection = None
 
@@ -536,3 +537,28 @@ async def delete_old_entries(days: int = 60, conn: aiosqlite.Connection = None) 
     )
     await conn.commit()
     return cursor.rowcount
+
+async def delete_all_user_data(user_id: str, conn: aiosqlite.Connection = None) -> dict:
+    if conn is None:
+        conn = await get_conn()
+    counts = {}
+    try:
+        for table in USER_TABLES:
+            cursor = await conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+            counts[table] = cursor.rowcount
+        await conn.commit()
+    except Exception:
+        await conn.rollback()   # all-or-nothing
+        raise
+    return counts
+
+
+async def get_all_user_data(user_id: str, conn: aiosqlite.Connection = None) -> dict:
+    if conn is None:
+        conn = await get_conn()
+    data = {}
+    for table in USER_TABLES:
+        async with conn.execute(f"SELECT * FROM {table} WHERE user_id = ?", (user_id,)) as cursor:
+            cols = [d[0] for d in cursor.description]
+            data[table] = [dict(zip(cols, row)) for row in await cursor.fetchall()]
+    return data
