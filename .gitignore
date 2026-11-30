@@ -6,3 +6,5 @@ __pycache__/
 wallettracker.db
 bot.log
 .pytest_cache/
+backups/
+data/

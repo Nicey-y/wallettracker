@@ -6,6 +6,8 @@ import database
 import aiosqlite
 import pytz
 import asyncio
+import traceback
+import backup
 
 SUMMARY_HOUR_INT_CODE = 20 # 8pm
 SUNDAY_INT_CODE = 6
@@ -174,6 +176,23 @@ async def send_scheduled_summaries(budget_period: str):
         print(f"[Scheduler] ERROR: {e}")
         traceback.print_exc()
 
+async def run_maintenance():
+    """
+    Daily maintenance (in order):
+    - Purge old entries when retention period reaches.
+    - Perform backup if due.
+    """
+    try:
+        deleted_count = await database.delete_old_entries(60)
+        print(f"[Maintenance] Deleted {deleted_count} entries older than 60 days.")
+        
+        path = await backup.backup_if_due()
+        if path:
+            print(f"[Maintenance] Backup created at {path}")
+    except Exception:
+        print("[Maintenance] An error occurred during maintenance.")
+        traceback.print_exc()
+
 def start_scheduler(bot):
     """Starts the scheduler with a single hourly job.
     Called once from bot.py after the bot connects.
@@ -214,6 +233,13 @@ def start_scheduler(bot):
         send_scheduled_summaries,
         CronTrigger(minute=0, timezone="UTC"),
         ['monthly'],
+        misfire_grace_time=30
+    )
+
+    # delete spending entries when retention period reaches
+    scheduler.add_job(
+        run_maintenance,
+        CronTrigger(hour=3, minute=0, timezone="UTC"), # night time
         misfire_grace_time=30
     )
 
