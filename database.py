@@ -520,3 +520,19 @@ async def get_user_timezone(user_id: str,
     ) as cursor:
         row = await cursor.fetchone()
         return row[0] if row else "UTC"
+
+async def delete_old_entries(days: int = 60, conn: aiosqlite.Connection = None) -> int:
+    """Drop spending entries older than a set amount of days. User-set budget, channel, and timezone stay.
+    """
+    if conn is None:
+        conn = await get_conn()
+
+    cursor = await conn.execute(
+        """
+        DELETE FROM entries
+        WHERE timestamp < datetime('now', ?)
+        """,
+        (f"-{days} days",)
+    )
+    await conn.commit()
+    return cursor.rowcount
